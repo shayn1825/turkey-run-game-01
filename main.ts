@@ -58,7 +58,16 @@ function main() {
     throw new Error('screenshots/ is missing from the repository');
   }
 
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  // Clear only the OUTPUT_DIR contents — never remove OUTPUT_DIR itself:
+  // in the grader /output is a mount point whose parent is not writable,
+  // so removing it fails EACCES. Locally the same code is safe either way.
+  if (!existsSync(OUTPUT_DIR)) {
+    mkdirSync(OUTPUT_DIR, { recursive: true });
+  } else {
+    for (const entry of readdirSync(OUTPUT_DIR)) {
+      rmSync(join(OUTPUT_DIR, entry), { recursive: true, force: true });
+    }
+  }
   mkdirSync(join(OUTPUT_DIR, 'game'), { recursive: true });
   mkdirSync(join(OUTPUT_DIR, 'screenshots'), { recursive: true });
 
